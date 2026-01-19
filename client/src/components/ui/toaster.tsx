@@ -12,14 +12,14 @@ export function Toaster() {
   const { toasts } = useToast()
 
   return (
-    <ToastProvider swipeDirection="down">
+    <ToastProvider swipeDirection="right" duration={5000}>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>
-            <div className="flex flex-col items-center text-center gap-2">
-              {title && <ToastTitle className="text-lg font-orbitron uppercase tracking-widest text-primary">{title}</ToastTitle>}
+            <div className="flex flex-col gap-1">
+              {title && <ToastTitle className="text-sm font-orbitron uppercase tracking-widest text-primary">{title}</ToastTitle>}
               {description && (
-                <ToastDescription className="text-sm font-medium opacity-80">{description}</ToastDescription>
+                <ToastDescription className="text-xs font-medium opacity-80">{description}</ToastDescription>
               )}
             </div>
             {action}

@@ -20,6 +20,16 @@ import {
   Save,
   X
 } from "lucide-react";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Script, ShowcaseItem, UpdatePost } from "@shared/schema";
@@ -30,6 +40,7 @@ export default function AdminDashboard() {
   const [editingScript, setEditingScript] = useState<Partial<Script> | null>(null);
   const [editingUpdate, setEditingUpdate] = useState<Partial<UpdatePost> | null>(null);
   const [editingShowcase, setEditingShowcase] = useState<Partial<ShowcaseItem> | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ type: string, id: number, title: string } | null>(null);
 
   useEffect(() => {
     const isAuth = localStorage.getItem("admin_auth");
@@ -318,7 +329,7 @@ export default function AdminDashboard() {
                         <Pencil className="w-4 h-4 text-primary" />
                       </Button>
                       <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
-                        if(confirm(`Delete ${script.title}?`)) deleteMutation.mutate({ type: "scripts", id: script.id });
+                        setDeleteConfirm({ type: "scripts", id: script.id, title: script.title });
                       }}>
                         <Trash2 className="w-4 h-4 text-destructive" />
                       </Button>
@@ -346,7 +357,7 @@ export default function AdminDashboard() {
                         <Pencil className="w-4 h-4 text-primary" />
                       </Button>
                       <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
-                        if(confirm(`Delete ${update.title}?`)) deleteMutation.mutate({ type: "updates", id: update.id });
+                        setDeleteConfirm({ type: "updates", id: update.id, title: update.title });
                       }}>
                         <Trash2 className="w-4 h-4 text-destructive" />
                       </Button>
@@ -375,7 +386,7 @@ export default function AdminDashboard() {
                       <Pencil className="w-4 h-4 text-primary" />
                     </Button>
                     <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
-                      if(confirm(`Delete ${item.title}?`)) deleteMutation.mutate({ type: "showcase", id: item.id });
+                      setDeleteConfirm({ type: "showcase", id: item.id, title: item.title });
                     }}>
                       <Trash2 className="w-4 h-4 text-destructive" />
                     </Button>
@@ -386,6 +397,31 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <AlertDialog open={!!deleteConfirm} onOpenChange={() => setDeleteConfirm(null)}>
+        <AlertDialogContent className="border-primary/20 bg-background/95 backdrop-blur-xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-orbitron uppercase tracking-wider text-primary">Confirm Deletion</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <span className="text-primary font-bold">{deleteConfirm?.title}</span>? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (deleteConfirm) {
+                  deleteMutation.mutate({ type: deleteConfirm.type, id: deleteConfirm.id });
+                  setDeleteConfirm(null);
+                }
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
