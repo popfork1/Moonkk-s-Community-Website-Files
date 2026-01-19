@@ -232,15 +232,27 @@ export default function Scripts() {
                     if (script.title === "AI External Cheat" && script.content) {
                       window.open(script.content, '_blank');
                     } else {
-                      // Original logic for other scripts if needed, 
-                      // but here we just have Copy/Download buttons below.
-                      // Let's make this button copy code as a primary action for non-file scripts.
                       if (script.content) handleCopy(script.content, script.id);
                     }
                   }}
                 >
                   {script.title === "AI External Cheat" ? "Download File" : "Copy Script"}
                 </Button>
+
+                {script.keyUrl && (
+                  <a
+                    href={script.keyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1"
+                  >
+                    <Button 
+                      className="w-full bg-secondary hover:bg-secondary/90 text-white font-bold h-10 rounded-xl shadow-lg shadow-secondary/20"
+                    >
+                      Get Key
+                    </Button>
+                  </a>
+                )}
 
                 {script.content && script.title !== "AI External Cheat" && (
                   <>

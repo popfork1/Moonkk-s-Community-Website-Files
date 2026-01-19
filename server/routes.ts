@@ -77,7 +77,8 @@ async function seedDatabase() {
         title: "Untitled Boxing Game",
         description: "Premium script for Untitled Boxing Game. Optimized and safe.",
         content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
-        isFeatured: false
+        isFeatured: false,
+        keyUrl: "https://ads.luarmor.net/get_key?for=Axiom_Free-WWpmeeSuZLZm"
       },
       {
         title: "AI External Cheat",
@@ -89,19 +90,22 @@ async function seedDatabase() {
         title: "Motion Basketball",
         description: "Premium script for Motion Basketball. Optimized and safe.",
         content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
-        isFeatured: false
+        isFeatured: false,
+        keyUrl: "https://ads.luarmor.net/get_key?for=Axiom_Free-WWpmeeSuZLZm"
       },
       {
         title: "Arcade Basketball",
         description: "Premium script for Arcade Basketball. Optimized and safe.",
         content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
-        isFeatured: false
+        isFeatured: false,
+        keyUrl: "https://ads.luarmor.net/get_key?for=Axiom_Free-WWpmeeSuZLZm"
       },
       {
         title: "Flag Football",
         description: "Premium script for Flag Football. Optimized and safe.",
         content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
-        isFeatured: false
+        isFeatured: false,
+        keyUrl: "https://ads.luarmor.net/get_key?for=Axiom_Free-WWpmeeSuZLZm"
       },
       {
         title: "Playground Basketball",
