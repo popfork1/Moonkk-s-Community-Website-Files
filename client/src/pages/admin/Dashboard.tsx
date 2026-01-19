@@ -58,7 +58,7 @@ export default function AdminDashboard() {
       if (script.id) {
         await apiRequest("PATCH", `/api/admin/scripts/${script.id}`, script);
       } else {
-        await apiRequest("POST", `/api/admin/scripts", script);
+        await apiRequest("POST", "/api/admin/scripts", script);
       }
     },
     onSuccess: () => {
