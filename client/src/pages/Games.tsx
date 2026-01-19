@@ -8,7 +8,7 @@ export default function Games() {
   const steps = [
     {
       title: "1. Download Steam Tools",
-      desc: "Download and install the necessary Steam tools application to begin the process.",
+      desc: "Download the necessary Steam tools application. Make sure to download the setup file and not the portable one.",
       link: "https://www.steamtools.net/download",
       linkText: "Download Steam Tools"
     },
