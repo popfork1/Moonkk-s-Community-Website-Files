@@ -15,8 +15,8 @@ const features = [
   },
   {
     icon: Gamepad,
-    title: "Free Games",
-    desc: "Curated list of premium games currently free to claim.",
+    title: "Free Steam Games",
+    desc: "Curated list of premium steam games currently free to claim.",
     href: "/games",
     color: "text-blue-400",
     bg: "bg-blue-500/10",
@@ -116,7 +116,6 @@ export default function Home() {
             {[
               { label: 'Scripts Available', value: '10+' },
               { label: 'Community Members', value: '1k+' },
-              { label: 'Free Games Tracked', value: '50+' },
             ].map((stat, idx) => (
               <motion.div
                 key={idx}

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/", label: "Home" },
   { href: "/scripts", label: "Scripts" },
-  { href: "/games", label: "Free Games" },
+  { href: "/games", label: "Free Steam Games" },
   { href: "/showcase", label: "Showcase" },
   { href: "/updates", label: "Updates" },
   { href: "/socials", label: "Socials" },

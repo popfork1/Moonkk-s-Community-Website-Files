@@ -10,9 +10,39 @@ export default function Games() {
   return (
     <div className="container mx-auto px-4 py-12 min-h-screen">
       <PageHeader 
-        title="Free Games" 
-        description="Limited time offers and permanently free games you shouldn't miss." 
+        title="Free Steam Games" 
+        description="Limited time offers and permanently free steam games you shouldn't miss." 
       />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-12 p-6 rounded-2xl bg-secondary/5 border border-secondary/20 backdrop-blur-sm"
+      >
+        <h2 className="text-2xl font-bold text-white mb-4 font-display">How to Get Free Steam Games</h2>
+        <div className="space-y-4 text-gray-300">
+          <p className="flex items-start gap-3">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary/20 text-secondary text-xs font-bold">1</span>
+            <span>Check this page regularly for limited-time offers and permanently free titles.</span>
+          </p>
+          <p className="flex items-start gap-3">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary/20 text-secondary text-xs font-bold">2</span>
+            <span>Click the "Claim Now" button on any game to be redirected to its Steam store page.</span>
+          </p>
+          <p className="flex items-start gap-3">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary/20 text-secondary text-xs font-bold">3</span>
+            <span>Log in to your Steam account and click "Add to Library" or "Play Game" to claim it permanently.</span>
+          </p>
+          <div className="pt-4 flex flex-wrap gap-4">
+            <a href="https://store.steampowered.com/genre/Free%20to%20Play/" target="_blank" rel="noopener noreferrer" className="text-sm text-secondary hover:underline flex items-center gap-1">
+              Browse Steam Free-to-Play <ExternalLink className="w-3 h-3" />
+            </a>
+            <a href="https://steamdb.info/upcoming/free/" target="_blank" rel="noopener noreferrer" className="text-sm text-secondary hover:underline flex items-center gap-1">
+              SteamDB Free Promotions <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+      </motion.div>
 
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
