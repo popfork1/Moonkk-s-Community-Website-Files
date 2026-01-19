@@ -50,6 +50,46 @@ export default function Scripts() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const downloadScript = (title: string, content: string) => {
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
+  const downloadAllScripts = () => {
+    if (!filteredScripts.length) return;
+    
+    const allContent = filteredScripts
+      .filter(s => s.content)
+      .map(s => `--- ${s.title} ---\n${s.content}\n\n`)
+      .join('');
+    
+    if (!allContent) {
+      toast({
+        title: "No scripts to download",
+        description: "None of the selected scripts have code content.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const blob = new Blob([allContent], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `moonkk_scripts_bundle.txt`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+  };
+
   return (
     <div className="container mx-auto px-4 py-12 min-h-screen">
       <PageHeader 
@@ -57,40 +97,50 @@ export default function Scripts() {
         description="Browse our collection of high-quality scripts tailored for your needs." 
       />
 
-      <div className="flex flex-col md:flex-row gap-6 mb-12">
-        <div className="flex-1 relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-          <input
-            type="text"
-            placeholder="Search scripts..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary/50 transition-all"
-          />
-        </div>
-        
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-400">
-            <Filter className="w-4 h-4" />
-            <span className="text-sm font-medium">Filter:</span>
+      <div className="flex flex-col lg:flex-row justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row gap-4 flex-1">
+          <div className="flex-1 relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+            <input
+              type="text"
+              placeholder="Search scripts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary/50 transition-all"
+            />
           </div>
-          <div className="flex p-1 rounded-xl bg-white/5 border border-white/10">
-            {(['all', 'key', 'keyless'] as const).map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={cn(
-                  "px-6 py-2 rounded-lg text-sm font-medium transition-all capitalize",
-                  filter === f 
-                    ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                    : "text-gray-400 hover:text-white hover:bg-white/5"
-                )}
-              >
-                {f === 'keyless' ? 'Keyless' : f === 'key' ? 'Requires Key' : 'All Scripts'}
-              </button>
-            ))}
+          
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-400">
+              <Filter className="w-4 h-4" />
+              <span className="text-sm font-medium">Filter:</span>
+            </div>
+            <div className="flex p-1 rounded-xl bg-white/5 border border-white/10">
+              {(['all', 'key', 'keyless'] as const).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  className={cn(
+                    "px-6 py-2 rounded-lg text-sm font-medium transition-all capitalize",
+                    filter === f 
+                      ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                      : "text-gray-400 hover:text-white hover:bg-white/5"
+                  )}
+                >
+                  {f === 'keyless' ? 'Keyless' : f === 'key' ? 'Requires Key' : 'All Scripts'}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
+
+        <button
+          onClick={downloadAllScripts}
+          className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold transition-all shadow-lg shadow-primary/20 shrink-0"
+        >
+          <Download className="w-5 h-5" />
+          Download All
+        </button>
       </div>
 
       {isLoading ? (
@@ -167,22 +217,31 @@ export default function Scripts() {
 
               <div className="flex flex-wrap gap-3 mt-auto">
                 {script.content && (
-                  <button
-                    onClick={() => handleCopy(script.content!, script.id)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-colors border border-white/10"
-                  >
-                    {copiedId === script.id ? (
-                      <>
-                        <Check className="w-4 h-4 text-green-400" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4" />
-                        <span>Copy Code</span>
-                      </>
-                    )}
-                  </button>
+                  <>
+                    <button
+                      onClick={() => handleCopy(script.content!, script.id)}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-colors border border-white/10"
+                    >
+                      {copiedId === script.id ? (
+                        <>
+                          <Check className="w-4 h-4 text-green-400" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" />
+                          <span>Copy Code</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      onClick={() => downloadScript(script.title, script.content!)}
+                      className="flex items-center justify-center p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors border border-white/10"
+                      title="Download .txt"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                  </>
                 )}
 
                 {script.keyUrl && (
