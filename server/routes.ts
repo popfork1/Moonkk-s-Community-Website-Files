@@ -207,12 +207,8 @@ async function seedDatabase() {
     }
 
     // Seed Updates
-    await storage.createUpdate({
-      title: "Website Launch",
-      content: "Welcome to the new official Moonkk Community website! Check out our scripts and free games.",
-      version: "v1.0.1 (Latest Refresh)"
-    });
-
+    // No updates currently.
+    
     // Seed Socials
     await storage.createSocial({
       name: "Discord",
