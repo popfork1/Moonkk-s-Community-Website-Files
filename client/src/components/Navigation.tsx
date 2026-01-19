@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Menu, X, Gamepad2 } from "lucide-react";
+import { Menu, X, Gamepad2, User } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +56,23 @@ export function Navigation() {
                   </Link>
                 );
               })}
+              
+              <Link href="/admin">
+                <div className={cn(
+                  "relative cursor-pointer px-4 py-2 rounded-lg text-sm font-medium transition-colors hover:text-white flex items-center gap-2",
+                  location.startsWith("/admin") ? "text-white" : "text-gray-400"
+                )}>
+                  {location.startsWith("/admin") && (
+                    <motion.div
+                      layoutId="navbar-indicator"
+                      className="absolute inset-0 rounded-lg bg-white/5 border border-white/10"
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    />
+                  )}
+                  <User className="h-4 w-4 relative z-10" />
+                  <span className="relative z-10">Admin</span>
+                </div>
+              </Link>
             </div>
           </div>
 
@@ -93,6 +110,20 @@ export function Navigation() {
               </div>
             </Link>
           ))}
+          <Link href="/admin">
+            <div
+              onClick={() => setIsOpen(false)}
+              className={cn(
+                "cursor-pointer block rounded-md px-3 py-2 text-base font-medium transition-colors flex items-center gap-2",
+                location.startsWith("/admin")
+                  ? "bg-primary/20 text-white shadow-[0_0_20px_-5px_rgba(147,51,234,0.5)]"
+                  : "text-gray-400 hover:bg-white/5 hover:text-white"
+              )}
+            >
+              <User className="h-4 w-4" />
+              Admin
+            </div>
+          </Link>
         </div>
       </motion.div>
     </nav>
