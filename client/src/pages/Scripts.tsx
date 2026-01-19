@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Copy, Download, FileCode2, Check, Key, KeyRound, Filter } from "lucide-react";
+import { Copy, Download, FileCode2, Check, Key, KeyRound, Filter, Search, Activity, CircleOff } from "lucide-react";
 import { useState, useMemo } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { useScripts } from "@/hooks/use-data";
@@ -12,6 +12,7 @@ export default function Scripts() {
   const { toast } = useToast();
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [filter, setFilter] = useState<'all' | 'key' | 'keyless'>('all');
+  const [searchQuery, setSearchQuery] = useState("");
 
   const filteredScripts = useMemo(() => {
     if (!scripts) return [];
@@ -24,12 +25,20 @@ export default function Scripts() {
       filtered = filtered.filter(s => !s.requiresKey);
     }
 
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(s => 
+        s.title.toLowerCase().includes(query) || 
+        s.description.toLowerCase().includes(query)
+      );
+    }
+
     return filtered.sort((a, b) => {
       if (a.isFeatured && !b.isFeatured) return -1;
       if (!a.isFeatured && b.isFeatured) return 1;
       return 0;
     });
-  }, [scripts, filter]);
+  }, [scripts, filter, searchQuery]);
 
   const handleCopy = (content: string, id: number) => {
     navigator.clipboard.writeText(content);
@@ -48,26 +57,39 @@ export default function Scripts() {
         description="Browse our collection of high-quality scripts tailored for your needs." 
       />
 
-      <div className="flex flex-wrap items-center gap-4 mb-12">
-        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-400">
-          <Filter className="w-4 h-4" />
-          <span className="text-sm font-medium">Filter:</span>
+      <div className="flex flex-col md:flex-row gap-6 mb-12">
+        <div className="flex-1 relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <input
+            type="text"
+            placeholder="Search scripts..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder:text-gray-500 focus:outline-none focus:border-primary/50 transition-all"
+          />
         </div>
-        <div className="flex p-1 rounded-xl bg-white/5 border border-white/10">
-          {(['all', 'key', 'keyless'] as const).map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={cn(
-                "px-6 py-2 rounded-lg text-sm font-medium transition-all capitalize",
-                filter === f 
-                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
-                  : "text-gray-400 hover:text-white hover:bg-white/5"
-              )}
-            >
-              {f === 'keyless' ? 'Keyless' : f === 'key' ? 'Requires Key' : 'All Scripts'}
-            </button>
-          ))}
+        
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-400">
+            <Filter className="w-4 h-4" />
+            <span className="text-sm font-medium">Filter:</span>
+          </div>
+          <div className="flex p-1 rounded-xl bg-white/5 border border-white/10">
+            {(['all', 'key', 'keyless'] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={cn(
+                  "px-6 py-2 rounded-lg text-sm font-medium transition-all capitalize",
+                  filter === f 
+                    ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                    : "text-gray-400 hover:text-white hover:bg-white/5"
+                )}
+              >
+                {f === 'keyless' ? 'Keyless' : f === 'key' ? 'Requires Key' : 'All Scripts'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -88,7 +110,7 @@ export default function Scripts() {
               className="group relative bg-card/80 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-primary/50 transition-all hover:shadow-[0_0_30px_-10px_rgba(147,51,234,0.3)] flex flex-col"
             >
               <div className="flex items-start justify-between mb-4">
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <div className="p-3 bg-primary/10 rounded-xl">
                     <FileCode2 className="w-6 h-6 text-primary" />
                   </div>
@@ -103,9 +125,20 @@ export default function Scripts() {
                       KEYLESS
                     </div>
                   )}
+                  {script.status === 'up' ? (
+                    <div className="flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-xs font-bold">
+                      <Activity className="w-3 h-3" />
+                      ONLINE
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 px-3 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-500 text-xs font-bold">
+                      <CircleOff className="w-3 h-3" />
+                      OFFLINE
+                    </div>
+                  )}
                 </div>
                 {script.isFeatured && (
-                  <span className="px-3 py-1 text-xs font-bold text-black bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full">
+                  <span className="px-3 py-1 text-xs font-bold text-black bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full shrink-0">
                     FEATURED
                   </span>
                 )}

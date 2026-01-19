@@ -13,6 +13,7 @@ export const scripts = pgTable("scripts", {
   downloadUrl: text("download_url"),
   isFeatured: boolean("is_featured").default(false),
   requiresKey: boolean("requires_key").default(true),
+  status: text("status").default("up"), // "up" or "down"
   createdAt: timestamp("created_at").defaultNow(),
 });
 
