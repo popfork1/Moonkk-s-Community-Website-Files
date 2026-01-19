@@ -118,8 +118,8 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 text-center">
             {[
-              { label: 'Scripts Available', value: '100+' },
-              { label: 'Community Members', value: '5k+' },
+              { label: 'Scripts Available', value: '10+' },
+              { label: 'Community Members', value: '1k+' },
               { label: 'Free Games Tracked', value: '50+' },
             ].map((stat, idx) => (
               <motion.div
