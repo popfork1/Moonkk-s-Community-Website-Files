@@ -93,6 +93,21 @@ export async function registerRoutes(
     res.json({ success });
   });
 
+  app.post("/api/admin/updates", async (req, res) => {
+    const update = await storage.createUpdate(req.body);
+    res.json(update);
+  });
+
+  app.patch("/api/admin/updates/:id", async (req, res) => {
+    const update = await storage.updateUpdate(Number(req.params.id), req.body);
+    res.json(update);
+  });
+
+  app.delete("/api/admin/updates/:id", async (req, res) => {
+    const success = await storage.deleteUpdate(Number(req.params.id));
+    res.json({ success });
+  });
+
   // Seed Data
   await seedDatabase();
 
