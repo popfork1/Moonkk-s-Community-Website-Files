@@ -16,7 +16,7 @@ const features = [
   {
     icon: Gamepad,
     title: "Free Steam Games",
-    desc: "Curated list of premium steam games currently free to claim.",
+    desc: "Curated list of free games & a step-by-step tutorial on how to claim them.",
     href: "/games",
     color: "text-blue-400",
     bg: "bg-blue-500/10",
