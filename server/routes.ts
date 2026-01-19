@@ -217,7 +217,7 @@ async function seedDatabase() {
     });
      await storage.createSocial({
       name: "YouTube",
-      url: "https://youtube.com",
+      url: "https://www.youtube.com/@moonkkgamer",
       icon: "SiYoutube"
     });
 
