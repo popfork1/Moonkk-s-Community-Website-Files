@@ -1,0 +1,99 @@
+import { motion } from "framer-motion";
+import { Copy, Download, FileCode2, Check } from "lucide-react";
+import { useState } from "react";
+import { PageHeader } from "@/components/PageHeader";
+import { useScripts } from "@/hooks/use-data";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+
+export default function Scripts() {
+  const { data: scripts, isLoading } = useScripts();
+  const { toast } = useToast();
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  const handleCopy = (content: string, id: number) => {
+    navigator.clipboard.writeText(content);
+    setCopiedId(id);
+    toast({
+      title: "Script Copied!",
+      description: "The script code has been copied to your clipboard.",
+    });
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  return (
+    <div className="container mx-auto px-4 py-12 min-h-screen">
+      <PageHeader 
+        title="Premium Scripts" 
+        description="Browse our collection of high-quality scripts tailored for your needs." 
+      />
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <Skeleton key={i} className="h-64 rounded-2xl bg-card/50" />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {scripts?.map((script, idx) => (
+            <motion.div
+              key={script.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1 }}
+              className="group relative bg-card/80 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-primary/50 transition-all hover:shadow-[0_0_30px_-10px_rgba(147,51,234,0.3)] flex flex-col"
+            >
+              <div className="flex items-start justify-between mb-4">
+                <div className="p-3 bg-primary/10 rounded-xl">
+                  <FileCode2 className="w-6 h-6 text-primary" />
+                </div>
+                {script.isFeatured && (
+                  <span className="px-3 py-1 text-xs font-bold text-black bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full">
+                    FEATURED
+                  </span>
+                )}
+              </div>
+
+              <h3 className="text-xl font-bold text-white mb-2 font-display">{script.title}</h3>
+              <p className="text-gray-400 text-sm mb-6 flex-grow">{script.description}</p>
+
+              <div className="flex gap-3 mt-auto">
+                {script.content && (
+                  <button
+                    onClick={() => handleCopy(script.content!, script.id)}
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-colors border border-white/10"
+                  >
+                    {copiedId === script.id ? (
+                      <>
+                        <Check className="w-4 h-4 text-green-400" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        <span>Copy Code</span>
+                      </>
+                    )}
+                  </button>
+                )}
+                
+                {script.downloadUrl && (
+                  <a
+                    href={script.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium transition-colors shadow-lg shadow-primary/20"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download</span>
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,18 +1,76 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+
+import { pgTable, text, serial, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+// === TABLE DEFINITIONS ===
+
+export const scripts = pgTable("scripts", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  content: text("content"), // The actual script code or instructions
+  downloadUrl: text("download_url"),
+  isFeatured: boolean("is_featured").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const games = pgTable("games", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  imageUrl: text("image_url"),
+  steamUrl: text("steam_url"), // Link to steam or claim page
+  isFree: boolean("is_free").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const showcaseItems = pgTable("showcase_items", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  mediaUrl: text("media_url").notNull(), // Image or Video URL
+  author: text("author"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const updates = pgTable("updates", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  version: text("version"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const socials = pgTable("socials", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  icon: text("icon"), // Lucide icon name or similar
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// === SCHEMAS ===
+
+export const insertScriptSchema = createInsertSchema(scripts).omit({ id: true, createdAt: true });
+export const insertGameSchema = createInsertSchema(games).omit({ id: true, createdAt: true });
+export const insertShowcaseItemSchema = createInsertSchema(showcaseItems).omit({ id: true, createdAt: true });
+export const insertUpdateSchema = createInsertSchema(updates).omit({ id: true, createdAt: true });
+export const insertSocialSchema = createInsertSchema(socials).omit({ id: true, createdAt: true });
+
+// === TYPES ===
+
+export type Script = typeof scripts.$inferSelect;
+export type InsertScript = z.infer<typeof insertScriptSchema>;
+
+export type Game = typeof games.$inferSelect;
+export type InsertGame = z.infer<typeof insertGameSchema>;
+
+export type ShowcaseItem = typeof showcaseItems.$inferSelect;
+export type InsertShowcaseItem = z.infer<typeof insertShowcaseItemSchema>;
+
+export type UpdatePost = typeof updates.$inferSelect;
+export type InsertUpdatePost = z.infer<typeof insertUpdateSchema>;
+
+export type Social = typeof socials.$inferSelect;
+export type InsertSocial = z.infer<typeof insertSocialSchema>;
