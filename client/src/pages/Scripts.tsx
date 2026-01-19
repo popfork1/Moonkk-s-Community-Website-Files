@@ -6,6 +6,7 @@ import { useScripts } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import JSZip from "jszip";
 
 export default function Scripts() {
   const { data: scripts, isLoading } = useScripts();
@@ -62,15 +63,10 @@ export default function Scripts() {
     document.body.removeChild(a);
   };
 
-  const downloadAllScripts = () => {
-    if (!filteredScripts.length) return;
+  const downloadAllScripts = async () => {
+    const scriptsToDownload = filteredScripts.filter(s => s.content);
     
-    const allContent = filteredScripts
-      .filter(s => s.content)
-      .map(s => `--- ${s.title} ---\n${s.content}\n\n`)
-      .join('');
-    
-    if (!allContent) {
+    if (!scriptsToDownload.length) {
       toast({
         title: "No scripts to download",
         description: "None of the selected scripts have code content.",
@@ -79,15 +75,28 @@ export default function Scripts() {
       return;
     }
 
-    const blob = new Blob([allContent], { type: 'text/plain' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `moonkk_scripts_bundle.txt`;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
+    const zip = new JSZip();
+    scriptsToDownload.forEach(script => {
+      zip.file(`${script.title}.txt`, script.content!);
+    });
+
+    try {
+      const content = await zip.generateAsync({ type: "blob" });
+      const url = window.URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = "moonkk_scripts_bundle.zip";
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      toast({
+        title: "Download failed",
+        description: "Failed to create the script bundle.",
+        variant: "destructive"
+      });
+    }
   };
 
   return (
