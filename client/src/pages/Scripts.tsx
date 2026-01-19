@@ -8,6 +8,11 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Scripts() {
   const { data: scripts, isLoading } = useScripts();
+  const sortedScripts = scripts ? [...scripts].sort((a, b) => {
+    if (a.isFeatured && !b.isFeatured) return -1;
+    if (!a.isFeatured && b.isFeatured) return 1;
+    return 0;
+  }) : [];
   const { toast } = useToast();
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
@@ -36,7 +41,7 @@ export default function Scripts() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {scripts?.map((script, idx) => (
+          {sortedScripts.map((script, idx) => (
             <motion.div
               key={script.id}
               initial={{ opacity: 0, y: 20 }}
