@@ -169,18 +169,42 @@ async function seedDatabase() {
     });
 
     // Seed Showcase
-    await storage.createShowcaseItem({
-      title: "Epic Clip #1",
-      description: "Insane clutch by Moonkk",
-      mediaUrl: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=2670",
-      author: "Moonkk"
-    });
-     await storage.createShowcaseItem({
-      title: "Community Setup",
-      description: "Best gaming setup in the server",
-      mediaUrl: "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&q=80&w=2642",
-      author: "Member123"
-    });
+    const showcaseData = [
+      {
+        title: "FF2",
+        description: "Watch the FF2 script in action.",
+        mediaUrl: "https://www.youtube.com/watch?v=xnPy_Cjx8qM&t=81s",
+        author: "Moonkk"
+      },
+      {
+        title: "AI External Cheat",
+        description: "Showcase of the AI External Cheat.",
+        mediaUrl: "https://www.youtube.com/watch?v=CMQWjAqprME&t=204s",
+        author: "Moonkk"
+      },
+      {
+        title: "Untitled Boxing Game",
+        description: "Untitled Boxing Game script gameplay.",
+        mediaUrl: "https://www.youtube.com/watch?v=98rioOYWRKA&t=80s",
+        author: "Moonkk"
+      },
+      {
+        title: "FPS Flick",
+        description: "FPS Flick showcase and setup.",
+        mediaUrl: "https://www.youtube.com/watch?v=98rioOYWRKA&t=80s",
+        author: "Moonkk"
+      },
+      {
+        title: "NFL Universe",
+        description: "NFL Universe script demonstration.",
+        mediaUrl: "https://youtu.be/OJ6e7S7DQhw",
+        author: "Moonkk"
+      }
+    ];
+
+    for (const item of showcaseData) {
+      await storage.createShowcaseItem(item);
+    }
 
     // Seed Updates
     await storage.createUpdate({
