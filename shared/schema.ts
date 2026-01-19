@@ -14,6 +14,7 @@ export const scripts = pgTable("scripts", {
   isFeatured: boolean("is_featured").default(false),
   requiresKey: boolean("requires_key").default(true),
   status: text("status").default("up"), // "up" or "down"
+  keyUrl: text("key_url"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

@@ -147,7 +147,7 @@ export default function Scripts() {
               <h3 className="text-xl font-bold text-white mb-2 font-display">{script.title}</h3>
               <p className="text-gray-400 text-sm mb-6 flex-grow">{script.description}</p>
 
-              <div className="flex gap-3 mt-auto">
+              <div className="flex flex-wrap gap-3 mt-auto">
                 {script.content && (
                   <button
                     onClick={() => handleCopy(script.content!, script.id)}
@@ -165,6 +165,18 @@ export default function Scripts() {
                       </>
                     )}
                   </button>
+                )}
+
+                {script.keyUrl && (
+                  <a
+                    href={script.keyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary/10 hover:bg-secondary/20 text-secondary font-medium transition-colors border border-secondary/20"
+                  >
+                    <KeyRound className="w-4 h-4" />
+                    <span>Get Key</span>
+                  </a>
                 )}
                 
                 {script.downloadUrl && (
