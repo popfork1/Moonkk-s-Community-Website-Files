@@ -153,7 +153,7 @@ export default function Scripts() {
                     {script.keyUrl ? (
                       <span className="flex items-start gap-2">
                         <KeyRound className="w-3 h-3 mt-0.5 text-secondary shrink-0" />
-                        Take the key from the website and enter it in the script prompt when requested.
+                        Take the key from the website and enter it in the script code at the top where it says "PUT UR KEY IN HERE"
                       </span>
                     ) : (
                       <span className="flex items-start gap-2">
