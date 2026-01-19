@@ -60,20 +60,29 @@ async function seedDatabase() {
     console.log("Seeding database...");
 
     // Seed Scripts
-    await storage.createScript({
-      title: "Moonkk's Auto Farm",
-      description: "Best auto farm for the popular game. Safe and reliable.",
-      content: "loadstring(game:HttpGet('https://raw.githubusercontent.com/moonkk/autofarm/main/script.lua'))()",
-      downloadUrl: "#",
-      isFeatured: true
-    });
-    await storage.createScript({
-      title: "Universal ESP",
-      description: "See players through walls. Works on most games.",
-      content: "loadstring(game:HttpGet('https://raw.githubusercontent.com/moonkk/esp/main/script.lua'))()",
-      downloadUrl: "#",
-      isFeatured: false
-    });
+    const scriptTitles = [
+      "FF2",
+      "Universe Football",
+      "Untitled Boxing Game",
+      "AI External Cheat",
+      "Motion Basketball",
+      "Arcade Basketball",
+      "Flag Football",
+      "Playground Basketball",
+      "FPS Flick",
+      "Football Duels",
+      "Football Legends"
+    ];
+
+    for (const title of scriptTitles) {
+      await storage.createScript({
+        title,
+        description: `Premium script for ${title}. Optimized and safe.`,
+        content: "-- Script code coming soon",
+        downloadUrl: "#",
+        isFeatured: title === "FF2"
+      });
+    }
 
     // Seed Games
     await storage.createGame({
