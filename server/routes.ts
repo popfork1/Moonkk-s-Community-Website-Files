@@ -133,11 +133,22 @@ async function seedDatabase() {
       }
     ];
 
+    const scriptsWithKeys = [
+      "FF2",
+      "FPS Flick",
+      "Universe Football",
+      "Football Legends",
+      "Untitled Boxing Game",
+      "Motion Basketball",
+      "Arcade Basketball",
+      "Flag Football"
+    ];
+
     for (const data of scriptData) {
       await storage.createScript({
         ...data,
         downloadUrl: "#",
-        requiresKey: data.content.includes("script_key")
+        requiresKey: scriptsWithKeys.includes(data.title)
       });
     }
 
