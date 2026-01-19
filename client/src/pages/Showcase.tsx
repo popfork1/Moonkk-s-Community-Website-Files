@@ -13,13 +13,13 @@ export default function Showcase() {
   const isVideo = (url: string) => url.match(/\.(mp4|webm|ogg)$/i) || url.includes("youtube") || url.includes("vimeo") || url.includes("youtu.be");
 
   const getYoutubeEmbedUrl = (url: string) => {
+    let videoId = "";
     if (url.includes("youtube.com/watch?v=")) {
-      return url.replace("watch?v=", "embed/");
+      videoId = url.split("v=")[1].split("&")[0];
+    } else if (url.includes("youtu.be/")) {
+      videoId = url.split("/").pop() || "";
     }
-    if (url.includes("youtu.be/")) {
-      return url.replace("youtu.be/", "youtube.com/embed/");
-    }
-    return url;
+    return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
   };
 
   const getYoutubeThumbnail = (url: string) => {
