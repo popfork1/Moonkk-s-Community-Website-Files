@@ -37,11 +37,20 @@ The server follows a clean separation:
 - `server/db.ts`: Database connection setup
 - `shared/routes.ts`: API contract definitions with Zod schemas
 
-### Data Storage
-- **ORM**: Drizzle ORM with PostgreSQL dialect
-- **Schema**: Defined in `shared/schema.ts` using Drizzle's table definitions
-- **Migrations**: Managed via `drizzle-kit push` command
-- **Tables**: scripts, games, showcaseItems, updates, socials
+### Data Management & Portability
+
+To ensure your community content (scripts, games, showcase, socials) is preserved when exporting or moving the project, all data is managed via the **Seeding Logic** in `server/routes.ts`.
+
+### How it works:
+- **Code-First Data**: All scripts, video links, and social links are hardcoded into the `seedDatabase` function.
+- **Auto-Sync**: When the application starts on a new Replit account or a fresh database, it automatically detects if tables are empty and populates them with your content.
+- **Portability**: Because the data is stored in the code itself, downloading the project folder and uploading it elsewhere will bring all your content with it.
+
+### To Update Content:
+1. Open `server/routes.ts`.
+2. Locate the `seedDatabase` function.
+3. Update the `scriptData`, `showcaseData`, or social objects.
+4. The changes will be applied to the database on the next server restart.
 
 ### Shared Code Pattern
 The `shared/` directory contains code used by both frontend and backend:
