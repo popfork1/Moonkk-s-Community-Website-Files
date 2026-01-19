@@ -29,6 +29,7 @@ export default function AdminDashboard() {
   const { toast } = useToast();
   const [editingScript, setEditingScript] = useState<Partial<Script> | null>(null);
   const [editingUpdate, setEditingUpdate] = useState<Partial<UpdatePost> | null>(null);
+  const [editingShowcase, setEditingShowcase] = useState<Partial<ShowcaseItem> | null>(null);
 
   useEffect(() => {
     const isAuth = localStorage.getItem("admin_auth");
@@ -83,6 +84,21 @@ export default function AdminDashboard() {
     }
   });
 
+  const saveShowcaseMutation = useMutation({
+    mutationFn: async (item: Partial<ShowcaseItem>) => {
+      if (item.id) {
+        await apiRequest("PATCH", `/api/admin/showcase/${item.id}`, item);
+      } else {
+        await apiRequest("POST", "/api/admin/showcase", item);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/showcase"] });
+      setEditingShowcase(null);
+      toast({ title: "Showcase item saved successfully" });
+    }
+  });
+
   const handleLogout = () => {
     localStorage.removeItem("admin_auth");
     setLocation("/admin");
@@ -122,6 +138,53 @@ export default function AdminDashboard() {
           </Card>
         ))}
       </div>
+
+      {editingShowcase && (
+        <Card className="border-primary/50 bg-background/80 backdrop-blur-md mb-8 sticky top-20 z-40">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>{editingShowcase.id ? "Edit Showcase" : "Add New Showcase"}</CardTitle>
+            <Button variant="ghost" size="sm" onClick={() => setEditingShowcase(null)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Title</Label>
+                <Input 
+                  value={editingShowcase.title || ""} 
+                  onChange={e => setEditingShowcase({...editingShowcase, title: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Author</Label>
+                <Input 
+                  value={editingShowcase.author || ""} 
+                  onChange={e => setEditingShowcase({...editingShowcase, author: e.target.value})}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Media URL (Image or YouTube)</Label>
+              <Input 
+                value={editingShowcase.mediaUrl || ""} 
+                onChange={e => setEditingShowcase({...editingShowcase, mediaUrl: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea 
+                rows={2}
+                value={editingShowcase.description || ""} 
+                onChange={e => setEditingShowcase({...editingShowcase, description: e.target.value})}
+              />
+            </div>
+            <Button className="w-full" onClick={() => saveShowcaseMutation.mutate(editingShowcase as any)}>
+              <Save className="w-4 h-4 mr-2" /> Save Showcase Item
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {editingUpdate && (
         <Card className="border-primary/50 bg-background/80 backdrop-blur-md mb-8 sticky top-20 z-40">
@@ -298,8 +361,8 @@ export default function AdminDashboard() {
         <Card className="border-primary/20 bg-background/50 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="font-orbitron text-xl">Manage Showcase</CardTitle>
-            <Button size="sm" variant="outline" className="gap-1">
-              <Plus className="w-4 h-4" /> Add
+            <Button size="sm" onClick={() => setEditingShowcase({ title: "", description: "", mediaUrl: "", author: "" })}>
+              <Plus className="w-4 h-4 mr-2" /> Add Showcase
             </Button>
           </CardHeader>
           <CardContent>
@@ -307,11 +370,16 @@ export default function AdminDashboard() {
               {showcase?.map((item) => (
                 <div key={item.id} className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/10">
                   <span className="font-medium">{item.title}</span>
-                  <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
-                    if(confirm(`Delete ${item.title}?`)) deleteMutation.mutate({ type: "showcase", id: item.id });
-                  }}>
-                    <Trash2 className="w-4 h-4 text-destructive" />
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => setEditingShowcase(item)}>
+                      <Pencil className="w-4 h-4 text-primary" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
+                      if(confirm(`Delete ${item.title}?`)) deleteMutation.mutate({ type: "showcase", id: item.id });
+                    }}>
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
