@@ -3,7 +3,7 @@ import { Play, User, ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useShowcase } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export default function Showcase() {
   const { data: items, isLoading } = useShowcase();
@@ -28,13 +28,13 @@ export default function Showcase() {
       />
 
       {isLoading ? (
-        <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Skeleton key={i} className="h-64 w-full rounded-2xl bg-card/50 break-inside-avoid" />
+            <Skeleton key={i} className="h-64 w-full rounded-2xl bg-card/50" />
           ))}
         </div>
       ) : (
-        <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {items?.map((item, idx) => (
             <Dialog key={item.id}>
               <DialogTrigger asChild>
@@ -42,17 +42,22 @@ export default function Showcase() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.1 }}
-                  className="break-inside-avoid relative group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-card"
+                  className="relative group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-card aspect-video"
                 >
-                  <div className="relative">
+                  <div className="absolute inset-0">
                     {isVideo(item.mediaUrl) ? (
-                      <div className="aspect-video bg-black/50 flex items-center justify-center relative">
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
-                        <div className="w-full h-full bg-slate-900 flex items-center justify-center">
-                           <Play className="w-12 h-12 text-white/80" />
-                        </div>
-                        <div className="absolute inset-0 flex items-center justify-center z-20 opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all">
-                          <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
+                      <div className="w-full h-full bg-slate-900 flex items-center justify-center relative">
+                        {item.mediaUrl.includes("youtube") || item.mediaUrl.includes("youtu.be") ? (
+                          <img 
+                            src={`https://img.youtube.com/vi/${item.mediaUrl.includes("watch?v=") ? item.mediaUrl.split("v=")[1].split("&")[0] : item.mediaUrl.split("/").pop()}/maxresdefault.jpg`}
+                            className="w-full h-full object-cover opacity-60"
+                            alt={item.title}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
+                        )}
+                        <div className="absolute inset-0 flex items-center justify-center z-20">
+                          <div className="w-12 h-12 rounded-full bg-primary/20 backdrop-blur-sm flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform">
                             <Play className="w-5 h-5 text-white fill-white" />
                           </div>
                         </div>
@@ -61,11 +66,11 @@ export default function Showcase() {
                       <img 
                         src={item.mediaUrl} 
                         alt={item.title}
-                        className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     )}
                     
-                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black via-black/80 to-transparent z-20 translate-y-2 group-hover:translate-y-0 transition-transform">
+                    <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black via-black/80 to-transparent z-20">
                       <h3 className="font-display font-bold text-white text-lg">{item.title}</h3>
                       {item.author && (
                         <div className="flex items-center gap-2 mt-1 text-xs text-gray-300">
@@ -78,6 +83,8 @@ export default function Showcase() {
                 </motion.div>
               </DialogTrigger>
               <DialogContent className="max-w-4xl bg-black/95 border-white/10 p-0 overflow-hidden">
+                <DialogTitle className="sr-only">{item.title}</DialogTitle>
+                <DialogDescription className="sr-only">{item.description}</DialogDescription>
                 <div className="w-full h-full flex flex-col">
                   <div className="relative w-full bg-black flex items-center justify-center aspect-video">
                     {isVideo(item.mediaUrl) ? (
@@ -96,7 +103,7 @@ export default function Showcase() {
                     )}
                   </div>
                   <div className="p-6">
-                    <div className="flex justify-between items-start gap-4">
+                    <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                       <div>
                         <h2 className="text-2xl font-display font-bold text-white mb-2">{item.title}</h2>
                         <p className="text-gray-400">{item.description}</p>
@@ -106,7 +113,7 @@ export default function Showcase() {
                           href={item.scriptUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium transition-colors"
+                          className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold transition-all shadow-lg shadow-primary/20 shrink-0"
                         >
                           <ExternalLink className="w-4 h-4" />
                           Get Script
