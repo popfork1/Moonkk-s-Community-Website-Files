@@ -4,9 +4,11 @@ import { PageHeader } from "@/components/PageHeader";
 import { useShowcase } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useLocation } from "wouter";
 
 export default function Showcase() {
   const { data: items, isLoading } = useShowcase();
+  const [, setLocation] = useLocation();
 
   const isVideo = (url: string) => url.match(/\.(mp4|webm|ogg)$/i) || url.includes("youtube") || url.includes("vimeo") || url.includes("youtu.be");
 
@@ -18,6 +20,16 @@ export default function Showcase() {
       return url.replace("youtu.be/", "youtube.com/embed/");
     }
     return url;
+  };
+
+  const getYoutubeThumbnail = (url: string) => {
+    let videoId = "";
+    if (url.includes("watch?v=")) {
+      videoId = url.split("v=")[1].split("&")[0];
+    } else if (url.includes("youtu.be/")) {
+      videoId = url.split("/").pop() || "";
+    }
+    return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null;
   };
 
   return (
@@ -47,9 +59,9 @@ export default function Showcase() {
                   <div className="absolute inset-0">
                     {isVideo(item.mediaUrl) ? (
                       <div className="w-full h-full bg-slate-900 flex items-center justify-center relative">
-                        {item.mediaUrl.includes("youtube") || item.mediaUrl.includes("youtu.be") ? (
+                        {getYoutubeThumbnail(item.mediaUrl) ? (
                           <img 
-                            src={`https://img.youtube.com/vi/${item.mediaUrl.includes("watch?v=") ? item.mediaUrl.split("v=")[1].split("&")[0] : item.mediaUrl.split("/").pop()}/maxresdefault.jpg`}
+                            src={getYoutubeThumbnail(item.mediaUrl)!}
                             className="w-full h-full object-cover opacity-60"
                             alt={item.title}
                           />
@@ -108,17 +120,13 @@ export default function Showcase() {
                         <h2 className="text-2xl font-display font-bold text-white mb-2">{item.title}</h2>
                         <p className="text-gray-400">{item.description}</p>
                       </div>
-                      {item.scriptUrl && (
-                        <a
-                          href={item.scriptUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold transition-all shadow-lg shadow-primary/20 shrink-0"
-                        >
-                          <ExternalLink className="w-4 h-4" />
-                          Get Script
-                        </a>
-                      )}
+                      <button
+                        onClick={() => setLocation("/scripts")}
+                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold transition-all shadow-lg shadow-primary/20 shrink-0"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        Go to Scripts
+                      </button>
                     </div>
                     {item.author && (
                       <div className="mt-4 flex items-center gap-2 text-sm text-primary">
