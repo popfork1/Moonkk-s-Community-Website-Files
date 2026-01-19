@@ -7,30 +7,30 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function Games() {
   const steps = [
     {
-      title: "1. Download Steam Tools",
+      title: "Download Steam Tools",
       desc: "Download the necessary Steam tools application. Make sure to download the setup file and not the portable one.",
       link: "https://www.steamtools.net/download",
       linkText: "Download Steam Tools"
     },
     {
-      title: "2. Get Game ID",
-      desc: "Go to SteamDB, search for your desired game, and copy its unique App ID.",
+      title: "Get Game ID",
+      desc: "Go to SteamDB, search for your desired game, and copy its App ID.",
       link: "https://steamdb.info/",
       linkText: "Search SteamDB"
     },
     {
-      title: "3. Generate Download",
+      title: "Generate Download",
       desc: "Visit Fares.top, enter the Game ID in the bar, click download, and follow the on-screen steps.",
       link: "https://fares.top/",
       linkText: "Go to Fares.top"
     },
     {
-      title: "4. Install Files",
+      title: "Install Files",
       desc: "Unzip the downloaded files and drag them onto the Steam icon at the top of the Steam Tools application.",
       details: "It should say 'copying'. Once finished, right-click and restart Steam."
     },
     {
-      title: "5. Play Game",
+      title: "Play Game",
       desc: "Open your Steam library. The game should now be available for download and play.",
       details: "Enjoy your free game!"
     }
