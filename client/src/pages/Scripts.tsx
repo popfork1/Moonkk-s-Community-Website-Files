@@ -145,7 +145,25 @@ export default function Scripts() {
               </div>
 
               <h3 className="text-xl font-bold text-white mb-2 font-display">{script.title}</h3>
-              <p className="text-gray-400 text-sm mb-6 flex-grow">{script.description}</p>
+              <p className="text-gray-400 text-sm mb-4 flex-grow">{script.description}</p>
+
+              {script.requiresKey && (
+                <div className="mb-6 p-3 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-xs text-gray-400 leading-relaxed">
+                    {script.keyUrl ? (
+                      <span className="flex items-start gap-2">
+                        <KeyRound className="w-3 h-3 mt-0.5 text-secondary shrink-0" />
+                        Take the key from the website and enter it in the script prompt when requested.
+                      </span>
+                    ) : (
+                      <span className="flex items-start gap-2">
+                        <Activity className="w-3 h-3 mt-0.5 text-yellow-500 shrink-0" />
+                        You will receive a link to get the key directly in the console when you run the script.
+                      </span>
+                    )}
+                  </p>
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-3 mt-auto">
                 {script.content && (
