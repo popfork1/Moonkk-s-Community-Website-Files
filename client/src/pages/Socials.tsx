@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { PageHeader } from "@/components/PageHeader";
 import { useSocials } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SiDiscord, SiGithub, SiTwitter, SiYoutube, SiTwitch } from "react-icons/si";
+import { SiDiscord, SiGithub, SiX, SiYoutube, SiTwitch } from "react-icons/si";
 import { Link as LinkIcon, ExternalLink } from "lucide-react";
 import React from "react";
 
@@ -12,7 +12,7 @@ const getIcon = (iconName: string | null) => {
   const name = iconName.toLowerCase();
   if (name.includes('discord')) return SiDiscord;
   if (name.includes('github')) return SiGithub;
-  if (name.includes('twitter') || name.includes('x')) return SiTwitter;
+  if (name.includes('twitter') || name.includes('x')) return SiX;
   if (name.includes('youtube')) return SiYoutube;
   if (name.includes('twitch')) return SiTwitch;
   return LinkIcon;
