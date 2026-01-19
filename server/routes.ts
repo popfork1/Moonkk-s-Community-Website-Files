@@ -47,6 +47,52 @@ export async function registerRoutes(
     res.json(socials);
   });
 
+  // Admin CRUD operations
+  app.post("/api/admin/scripts", async (req, res) => {
+    const script = await storage.createScript(req.body);
+    res.json(script);
+  });
+
+  app.patch("/api/admin/scripts/:id", async (req, res) => {
+    const script = await storage.updateScript(Number(req.params.id), req.body);
+    res.json(script);
+  });
+
+  app.delete("/api/admin/scripts/:id", async (req, res) => {
+    const success = await storage.deleteScript(Number(req.params.id));
+    res.json({ success });
+  });
+
+  app.post("/api/admin/games", async (req, res) => {
+    const game = await storage.createGame(req.body);
+    res.json(game);
+  });
+
+  app.patch("/api/admin/games/:id", async (req, res) => {
+    const game = await storage.updateGame(Number(req.params.id), req.body);
+    res.json(game);
+  });
+
+  app.delete("/api/admin/games/:id", async (req, res) => {
+    const success = await storage.deleteGame(Number(req.params.id));
+    res.json({ success });
+  });
+
+  app.post("/api/admin/showcase", async (req, res) => {
+    const item = await storage.createShowcaseItem(req.body);
+    res.json(item);
+  });
+
+  app.patch("/api/admin/showcase/:id", async (req, res) => {
+    const item = await storage.updateShowcaseItem(Number(req.params.id), req.body);
+    res.json(item);
+  });
+
+  app.delete("/api/admin/showcase/:id", async (req, res) => {
+    const success = await storage.deleteShowcaseItem(Number(req.params.id));
+    res.json({ success });
+  });
+
   // Seed Data
   await seedDatabase();
 

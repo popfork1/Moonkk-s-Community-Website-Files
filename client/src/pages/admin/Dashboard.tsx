@@ -1,9 +1,13 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { 
   LayoutDashboard, 
   FileCode, 
@@ -11,12 +15,20 @@ import {
   Youtube, 
   Bell, 
   LogOut,
-  Plus
+  Plus,
+  Trash2,
+  Pencil,
+  Save,
+  X
 } from "lucide-react";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Script, Game, ShowcaseItem } from "@shared/schema";
 
 export default function AdminDashboard() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [editingScript, setEditingScript] = useState<Partial<Script> | null>(null);
 
   useEffect(() => {
     const isAuth = localStorage.getItem("admin_auth");
@@ -25,9 +37,36 @@ export default function AdminDashboard() {
     }
   }, [setLocation]);
 
-  const { data: scripts } = useQuery<Script[]>({ queryKey: ["/api/scripts"] });
+  const { data: scripts, isLoading: loadingScripts } = useQuery<Script[]>({ queryKey: ["/api/scripts"] });
   const { data: games } = useQuery<Game[]>({ queryKey: ["/api/games"] });
   const { data: showcase } = useQuery<ShowcaseItem[]>({ queryKey: ["/api/showcase"] });
+
+  const deleteMutation = useMutation({
+    mutationFn: async ({ type, id }: { type: string, id: number }) => {
+      await apiRequest("DELETE", `/api/admin/${type}/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/scripts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/games"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/showcase"] });
+      toast({ title: "Deleted successfully" });
+    }
+  });
+
+  const saveScriptMutation = useMutation({
+    mutationFn: async (script: Partial<Script>) => {
+      if (script.id) {
+        await apiRequest("PATCH", `/api/admin/scripts/${script.id}`, script);
+      } else {
+        await apiRequest("POST", `/api/admin/scripts", script);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/scripts"] });
+      setEditingScript(null);
+      toast({ title: "Script saved successfully" });
+    }
+  });
 
   const handleLogout = () => {
     localStorage.removeItem("admin_auth");
@@ -70,46 +109,156 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      {editingScript && (
+        <Card className="border-primary/50 bg-background/80 backdrop-blur-md mb-8 sticky top-20 z-40">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>{editingScript.id ? "Edit Script" : "Add New Script"}</CardTitle>
+            <Button variant="ghost" size="sm" onClick={() => setEditingScript(null)}>
+              <X className="w-4 h-4" />
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Title</Label>
+                <Input 
+                  value={editingScript.title || ""} 
+                  onChange={e => setEditingScript({...editingScript, title: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Key URL (Luarmor)</Label>
+                <Input 
+                  value={editingScript.keyUrl || ""} 
+                  onChange={e => setEditingScript({...editingScript, keyUrl: e.target.value})}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Input 
+                value={editingScript.description || ""} 
+                onChange={e => setEditingScript({...editingScript, description: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Script Content</Label>
+              <Textarea 
+                className="font-mono text-xs"
+                rows={5}
+                value={editingScript.content || ""} 
+                onChange={e => setEditingScript({...editingScript, content: e.target.value})}
+              />
+            </div>
+            <div className="flex items-center gap-6">
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="featured" 
+                  checked={editingScript.isFeatured || false} 
+                  onCheckedChange={(checked) => setEditingScript({...editingScript, isFeatured: !!checked})}
+                />
+                <Label htmlFor="featured">Featured</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox 
+                  id="requiresKey" 
+                  checked={editingScript.requiresKey || false} 
+                  onCheckedChange={(checked) => setEditingScript({...editingScript, requiresKey: !!checked})}
+                />
+                <Label htmlFor="requiresKey">Requires Key</Label>
+              </div>
+            </div>
+            <Button className="w-full" onClick={() => saveScriptMutation.mutate(editingScript)}>
+              <Save className="w-4 h-4 mr-2" /> Save Changes
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 gap-8">
         <Card className="border-primary/20 bg-background/50 backdrop-blur-sm">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="font-orbitron text-xl">Recent Scripts</CardTitle>
-            <Button size="sm" variant="outline" className="gap-1">
-              <Plus className="w-4 h-4" /> Add
+            <CardTitle className="font-orbitron text-xl">Manage Scripts</CardTitle>
+            <Button size="sm" onClick={() => setEditingScript({ title: "", description: "", content: "", isFeatured: false, requiresKey: true })}>
+              <Plus className="w-4 h-4 mr-2" /> Add Script
             </Button>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {scripts?.slice(0, 5).map((script) => (
-                <div key={script.id} className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/10">
-                  <span className="font-medium">{script.title}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {script.requiresKey ? "Key Required" : "Free"}
-                  </span>
+              {loadingScripts ? (
+                <div className="text-center py-8 text-muted-foreground animate-pulse">Loading scripts...</div>
+              ) : scripts?.map((script) => (
+                <div key={script.id} className="flex flex-col md:flex-row md:justify-between md:items-center p-4 rounded-lg bg-primary/5 border border-primary/10 gap-4">
+                  <div>
+                    <div className="font-bold flex items-center gap-2">
+                      {script.title}
+                      {script.isFeatured && <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded uppercase">Featured</span>}
+                    </div>
+                    <div className="text-sm text-muted-foreground line-clamp-1">{script.description}</div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => setEditingScript(script)}>
+                      <Pencil className="w-4 h-4 text-primary" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
+                      if(confirm(`Delete ${script.title}?`)) deleteMutation.mutate({ type: "scripts", id: script.id });
+                    }}>
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-primary/20 bg-background/50 backdrop-blur-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="font-orbitron text-xl">Showcase Items</CardTitle>
-            <Button size="sm" variant="outline" className="gap-1">
-              <Plus className="w-4 h-4" /> Add
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {showcase?.slice(0, 5).map((item) => (
-                <div key={item.id} className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/10">
-                  <span className="font-medium">{item.title}</span>
-                  <span className="text-xs text-muted-foreground">{item.author}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <Card className="border-primary/20 bg-background/50 backdrop-blur-sm">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="font-orbitron text-xl">Manage Games</CardTitle>
+              <Button size="sm" variant="outline" className="gap-1">
+                <Plus className="w-4 h-4" /> Add
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {games?.map((game) => (
+                  <div key={game.id} className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/10">
+                    <span className="font-medium">{game.title}</span>
+                    <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
+                      if(confirm(`Delete ${game.title}?`)) deleteMutation.mutate({ type: "games", id: game.id });
+                    }}>
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-primary/20 bg-background/50 backdrop-blur-sm">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="font-orbitron text-xl">Manage Showcase</CardTitle>
+              <Button size="sm" variant="outline" className="gap-1">
+                <Plus className="w-4 h-4" /> Add
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {showcase?.map((item) => (
+                  <div key={item.id} className="flex justify-between items-center p-3 rounded-lg bg-primary/5 border border-primary/10">
+                    <span className="font-medium">{item.title}</span>
+                    <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => {
+                      if(confirm(`Delete ${item.title}?`)) deleteMutation.mutate({ type: "showcase", id: item.id });
+                    }}>
+                      <Trash2 className="w-4 h-4 text-destructive" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
