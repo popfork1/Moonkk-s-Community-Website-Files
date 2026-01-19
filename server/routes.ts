@@ -56,11 +56,14 @@ export async function registerRoutes(
 async function seedDatabase() {
   // Check if we need to seed
   const existingScripts = await storage.getScripts();
-  if (existingScripts.length === 0) {
+  const existingSocials = await storage.getSocials();
+  
+  if (existingScripts.length === 0 || existingSocials.length === 0) {
     console.log("Seeding database...");
 
     // Seed Scripts
-    const scriptData = [
+    if (existingScripts.length === 0) {
+      const scriptData = [
       {
         title: "FF2",
         description: "Premium script for FF2. Optimized and safe.",
@@ -151,8 +154,10 @@ async function seedDatabase() {
         requiresKey: scriptsWithKeys.includes(data.title)
       });
     }
+    }
 
     // Seed Games
+    if ((await storage.getGames()).length === 0) {
     await storage.createGame({
       title: "Team Fortress 2",
       description: "One of the most popular action games of all time.",
@@ -167,8 +172,10 @@ async function seedDatabase() {
       steamUrl: "https://store.steampowered.com/app/730/CounterStrike_2/",
       isFree: true
     });
+    }
 
     // Seed Showcase
+    if ((await storage.getShowcaseItems()).length === 0) {
     const showcaseData = [
       {
         title: "FF2",
@@ -205,11 +212,13 @@ async function seedDatabase() {
     for (const item of showcaseData) {
       await storage.createShowcaseItem(item);
     }
+    }
 
     // Seed Updates
     // No updates currently.
     
     // Seed Socials
+    if (existingSocials.length === 0) {
     await storage.createSocial({
       name: "Discord",
       url: "https://discord.gg/sVbVSRPx2S",
@@ -220,6 +229,7 @@ async function seedDatabase() {
       url: "https://www.youtube.com/@moonkkgamer",
       icon: "SiYoutube"
     });
+    }
 
     console.log("Database seeded successfully!");
   }
