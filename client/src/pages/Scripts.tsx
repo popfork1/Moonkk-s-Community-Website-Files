@@ -6,6 +6,7 @@ import { useScripts } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import JSZip from "jszip";
 
 export default function Scripts() {
@@ -225,24 +226,24 @@ export default function Scripts() {
               )}
 
               <div className="flex flex-wrap gap-3 mt-auto">
-                {script.content && (
+                <Button 
+                  className="flex-1 bg-primary hover:bg-primary/90 text-white font-bold h-10 rounded-xl shadow-lg shadow-primary/20"
+                  onClick={() => {
+                    if (script.title === "AI External Cheat" && script.content) {
+                      window.open(script.content, '_blank');
+                    } else {
+                      // Original logic for other scripts if needed, 
+                      // but here we just have Copy/Download buttons below.
+                      // Let's make this button copy code as a primary action for non-file scripts.
+                      if (script.content) handleCopy(script.content, script.id);
+                    }
+                  }}
+                >
+                  {script.title === "AI External Cheat" ? "Download File" : "Copy Script"}
+                </Button>
+
+                {script.content && script.title !== "AI External Cheat" && (
                   <>
-                    <button
-                      onClick={() => handleCopy(script.content!, script.id)}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-medium transition-colors border border-white/10"
-                    >
-                      {copiedId === script.id ? (
-                        <>
-                          <Check className="w-4 h-4 text-green-400" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-4 h-4" />
-                          <span>Copy Code</span>
-                        </>
-                      )}
-                    </button>
                     <button
                       onClick={() => downloadScript(script.title, script.content!)}
                       className="flex items-center justify-center p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-white transition-colors border border-white/10"
@@ -251,30 +252,6 @@ export default function Scripts() {
                       <Download className="w-4 h-4" />
                     </button>
                   </>
-                )}
-
-                {script.keyUrl && (
-                  <a
-                    href={script.keyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary/10 hover:bg-secondary/20 text-secondary font-medium transition-colors border border-secondary/20"
-                  >
-                    <KeyRound className="w-4 h-4" />
-                    <span>Get Key</span>
-                  </a>
-                )}
-                
-                {script.downloadUrl && (
-                  <a
-                    href={script.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium transition-colors shadow-lg shadow-primary/20"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Download</span>
-                  </a>
                 )}
               </div>
             </motion.div>

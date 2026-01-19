@@ -60,27 +60,80 @@ async function seedDatabase() {
     console.log("Seeding database...");
 
     // Seed Scripts
-    const scriptTitles = [
-      "FF2",
-      "Universe Football",
-      "Untitled Boxing Game",
-      "AI External Cheat",
-      "Motion Basketball",
-      "Arcade Basketball",
-      "Flag Football",
-      "Playground Basketball",
-      "FPS Flick",
-      "Football Duels",
-      "Football Legends"
+    const scriptData = [
+      {
+        title: "FF2",
+        description: "Premium script for FF2. Optimized and safe.",
+        content: "loadstring(game:HttpGet(\"https://api.junkie-development.de/api/v1/luascripts/public/6448a11f7f4030529fb16498d4fccbea5625d689df2628fa08ebf62b941c760b/download\"))()",
+        isFeatured: true
+      },
+      {
+        title: "Universe Football",
+        description: "Premium script for Universe Football. Optimized and safe.",
+        content: "loadstring(game:HttpGet(\"https://api.junkie-development.de/api/v1/luascripts/public/6448a11f7f4030529fb16498d4fccbea5625d689df2628fa08ebf62b941c760b/download\"))()",
+        isFeatured: false
+      },
+      {
+        title: "Untitled Boxing Game",
+        description: "Premium script for Untitled Boxing Game. Optimized and safe.",
+        content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
+        isFeatured: false
+      },
+      {
+        title: "AI External Cheat",
+        description: "Download the AI External Cheat. This will open in a new tab.",
+        content: "https://www.dropbox.com/scl/fi/j0spstf9y7s4dnnadl8r3/AI-Cheat.zip?rlkey=amcwsaai36m8ipddm33ypkz7c&st=axg5pqx7&dl=0",
+        isFeatured: false
+      },
+      {
+        title: "Motion Basketball",
+        description: "Premium script for Motion Basketball. Optimized and safe.",
+        content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
+        isFeatured: false
+      },
+      {
+        title: "Arcade Basketball",
+        description: "Premium script for Arcade Basketball. Optimized and safe.",
+        content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
+        isFeatured: false
+      },
+      {
+        title: "Flag Football",
+        description: "Premium script for Flag Football. Optimized and safe.",
+        content: "script_key=\"PUT UR KEY IN HERE\";\nloadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/281e3549d77ad146fff9e409722b6140.lua\"))()",
+        isFeatured: false
+      },
+      {
+        title: "Playground Basketball",
+        description: "Premium script for Playground Basketball. Optimized and safe.",
+        content: "loadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/48b4a3972478e6a2a5beb8aaa5645e11.lua\"))()",
+        isFeatured: false
+      },
+      {
+        title: "FPS Flick",
+        description: "Premium script for FPS Flick. Optimized and safe.",
+        content: "loadstring(game:HttpGet(\"https://nobulem.wtf/loader.lua\"))()",
+        isFeatured: false
+      },
+      {
+        title: "Football Duels",
+        description: "Premium script for Football Duels. Optimized and safe.",
+        content: "loadstring(game:HttpGet(\"https://api.luarmor.net/files/v3/loaders/f83f980c9cc3ad0cc473f5a26a8acf55.lua\"))()",
+        isFeatured: false
+      },
+      {
+        title: "Football Legends",
+        description: "Premium script for Football Legends. Optimized and safe.",
+        content: "loadstring(game:HttpGet(\"https://api.junkie-development.de/api/v1/luascripts/public/6448a11f7f4030529fb16498d4fccbea5625d689df2628fa08ebf62b941c760b/download\"))()",
+        isFeatured: false
+      }
     ];
 
-    for (const title of scriptTitles) {
+    for (const data of scriptData) {
       await storage.createScript({
-        title,
-        description: `Premium script for ${title}. Optimized and safe.`,
-        content: "-- Script code coming soon",
+        ...data,
         downloadUrl: "#",
-        isFeatured: title === "FF2"
+        requiresKey: data.content.includes("script_key")
       });
     }
 
