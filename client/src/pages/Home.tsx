@@ -112,7 +112,7 @@ export default function Home() {
       {/* Stats Section */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 text-center">
+          <div className="flex flex-wrap justify-center gap-8 text-center">
             {[
               { label: 'Scripts Available', value: '10+' },
               { label: 'Community Members', value: '1k+' },
@@ -122,7 +122,7 @@ export default function Home() {
                 initial={{ opacity: 0, scale: 0.5 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                className="bg-card/50 rounded-2xl p-8 border border-white/5"
+                className="bg-card/50 rounded-2xl p-8 border border-white/5 min-w-[240px]"
               >
                 <div className="text-4xl font-bold font-display text-primary mb-2">{stat.value}</div>
                 <div className="text-gray-400 font-mono text-sm">{stat.label}</div>
