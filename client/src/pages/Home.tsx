@@ -60,7 +60,7 @@ export default function Home() {
           >
             <h1 className="mx-auto max-w-4xl font-display text-5xl font-bold tracking-tight text-white sm:text-7xl mb-6">
               Welcome to the <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary text-glow">Moonkk's Community</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-purple-400 to-secondary text-glow">Moonkk Hub</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-gray-300">
               The ultimate hub for gaming scripts, free content, and community showcase. 

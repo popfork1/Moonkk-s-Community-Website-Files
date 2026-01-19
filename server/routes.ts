@@ -109,7 +109,7 @@ async function seedDatabase() {
     await storage.createUpdate({
       title: "Website Launch",
       content: "Welcome to the new official Moonkk Community website! Check out our scripts and free games.",
-      version: "v1.0.0"
+      version: "v1.0.1 (Latest Refresh)"
     });
 
     // Seed Socials
