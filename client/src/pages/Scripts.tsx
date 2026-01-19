@@ -1,20 +1,35 @@
 import { motion } from "framer-motion";
-import { Copy, Download, FileCode2, Check } from "lucide-react";
-import { useState } from "react";
+import { Copy, Download, FileCode2, Check, Key, KeyRound, Filter } from "lucide-react";
+import { useState, useMemo } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { useScripts } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function Scripts() {
   const { data: scripts, isLoading } = useScripts();
-  const sortedScripts = scripts ? [...scripts].sort((a, b) => {
-    if (a.isFeatured && !b.isFeatured) return -1;
-    if (!a.isFeatured && b.isFeatured) return 1;
-    return 0;
-  }) : [];
   const { toast } = useToast();
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [filter, setFilter] = useState<'all' | 'key' | 'keyless'>('all');
+
+  const filteredScripts = useMemo(() => {
+    if (!scripts) return [];
+    
+    let filtered = [...scripts];
+    
+    if (filter === 'key') {
+      filtered = filtered.filter(s => s.requiresKey);
+    } else if (filter === 'keyless') {
+      filtered = filtered.filter(s => !s.requiresKey);
+    }
+
+    return filtered.sort((a, b) => {
+      if (a.isFeatured && !b.isFeatured) return -1;
+      if (!a.isFeatured && b.isFeatured) return 1;
+      return 0;
+    });
+  }, [scripts, filter]);
 
   const handleCopy = (content: string, id: number) => {
     navigator.clipboard.writeText(content);
@@ -33,6 +48,29 @@ export default function Scripts() {
         description="Browse our collection of high-quality scripts tailored for your needs." 
       />
 
+      <div className="flex flex-wrap items-center gap-4 mb-12">
+        <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-gray-400">
+          <Filter className="w-4 h-4" />
+          <span className="text-sm font-medium">Filter:</span>
+        </div>
+        <div className="flex p-1 rounded-xl bg-white/5 border border-white/10">
+          {(['all', 'key', 'keyless'] as const).map((f) => (
+            <button
+              key={f}
+              onClick={() => setFilter(f)}
+              className={cn(
+                "px-6 py-2 rounded-lg text-sm font-medium transition-all capitalize",
+                filter === f 
+                  ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              )}
+            >
+              {f === 'keyless' ? 'Keyless' : f === 'key' ? 'Requires Key' : 'All Scripts'}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -41,7 +79,7 @@ export default function Scripts() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sortedScripts.map((script, idx) => (
+          {filteredScripts.map((script, idx) => (
             <motion.div
               key={script.id}
               initial={{ opacity: 0, y: 20 }}
@@ -50,8 +88,21 @@ export default function Scripts() {
               className="group relative bg-card/80 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-primary/50 transition-all hover:shadow-[0_0_30px_-10px_rgba(147,51,234,0.3)] flex flex-col"
             >
               <div className="flex items-start justify-between mb-4">
-                <div className="p-3 bg-primary/10 rounded-xl">
-                  <FileCode2 className="w-6 h-6 text-primary" />
+                <div className="flex gap-2">
+                  <div className="p-3 bg-primary/10 rounded-xl">
+                    <FileCode2 className="w-6 h-6 text-primary" />
+                  </div>
+                  {script.requiresKey ? (
+                    <div className="flex items-center gap-1 px-3 py-1 rounded-lg bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 text-xs font-bold">
+                      <Key className="w-3 h-3" />
+                      KEY
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 px-3 py-1 rounded-lg bg-green-500/10 border border-green-500/20 text-green-500 text-xs font-bold">
+                      <KeyRound className="w-3 h-3" />
+                      KEYLESS
+                    </div>
+                  )}
                 </div>
                 {script.isFeatured && (
                   <span className="px-3 py-1 text-xs font-bold text-black bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full">

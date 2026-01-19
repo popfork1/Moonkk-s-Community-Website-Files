@@ -12,6 +12,7 @@ export const scripts = pgTable("scripts", {
   content: text("content"), // The actual script code or instructions
   downloadUrl: text("download_url"),
   isFeatured: boolean("is_featured").default(false),
+  requiresKey: boolean("requires_key").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
