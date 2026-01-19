@@ -33,6 +33,7 @@ export const showcaseItems = pgTable("showcase_items", {
   title: text("title").notNull(),
   description: text("description").notNull(),
   mediaUrl: text("media_url").notNull(), // Image or Video URL
+  scriptUrl: text("script_url"), // Link to script or download
   author: text("author"),
   createdAt: timestamp("created_at").defaultNow(),
 });

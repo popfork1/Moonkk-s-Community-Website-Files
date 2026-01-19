@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Play, User } from "lucide-react";
+import { Play, User, ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { useShowcase } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,7 +8,17 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 export default function Showcase() {
   const { data: items, isLoading } = useShowcase();
 
-  const isVideo = (url: string) => url.match(/\.(mp4|webm|ogg)$/i) || url.includes("youtube") || url.includes("vimeo");
+  const isVideo = (url: string) => url.match(/\.(mp4|webm|ogg)$/i) || url.includes("youtube") || url.includes("vimeo") || url.includes("youtu.be");
+
+  const getYoutubeEmbedUrl = (url: string) => {
+    if (url.includes("youtube.com/watch?v=")) {
+      return url.replace("watch?v=", "embed/");
+    }
+    if (url.includes("youtu.be/")) {
+      return url.replace("youtu.be/", "youtube.com/embed/");
+    }
+    return url;
+  };
 
   return (
     <div className="container mx-auto px-4 py-12 min-h-screen">
@@ -37,9 +47,7 @@ export default function Showcase() {
                   <div className="relative">
                     {isVideo(item.mediaUrl) ? (
                       <div className="aspect-video bg-black/50 flex items-center justify-center relative">
-                        {/* Placeholder for video thumbnail - in real app would generate one */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10" />
-                         {/* Fallback visual for video */}
                         <div className="w-full h-full bg-slate-900 flex items-center justify-center">
                            <Play className="w-12 h-12 text-white/80" />
                         </div>
@@ -73,14 +81,38 @@ export default function Showcase() {
                 <div className="w-full h-full flex flex-col">
                   <div className="relative w-full bg-black flex items-center justify-center aspect-video">
                     {isVideo(item.mediaUrl) ? (
-                      <video src={item.mediaUrl} controls className="w-full h-full max-h-[70vh]" />
+                      item.mediaUrl.includes("youtube") || item.mediaUrl.includes("youtu.be") ? (
+                        <iframe
+                          src={getYoutubeEmbedUrl(item.mediaUrl)}
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        ></iframe>
+                      ) : (
+                        <video src={item.mediaUrl} controls className="w-full h-full max-h-[70vh]" />
+                      )
                     ) : (
                       <img src={item.mediaUrl} alt={item.title} className="w-full h-full object-contain max-h-[70vh]" />
                     )}
                   </div>
                   <div className="p-6">
-                    <h2 className="text-2xl font-display font-bold text-white mb-2">{item.title}</h2>
-                    <p className="text-gray-400">{item.description}</p>
+                    <div className="flex justify-between items-start gap-4">
+                      <div>
+                        <h2 className="text-2xl font-display font-bold text-white mb-2">{item.title}</h2>
+                        <p className="text-gray-400">{item.description}</p>
+                      </div>
+                      {item.scriptUrl && (
+                        <a
+                          href={item.scriptUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white font-medium transition-colors"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          Get Script
+                        </a>
+                      )}
+                    </div>
                     {item.author && (
                       <div className="mt-4 flex items-center gap-2 text-sm text-primary">
                         <User className="w-4 h-4" />
