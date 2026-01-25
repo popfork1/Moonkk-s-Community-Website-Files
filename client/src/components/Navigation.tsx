@@ -10,6 +10,7 @@ const links = [
   { href: "/games", label: "Free Steam Games" },
   { href: "/showcase", label: "Showcase" },
   { href: "/updates", label: "Updates" },
+  { href: "/executors", label: "Executors" },
   { href: "/socials", label: "Socials" },
 ];
 

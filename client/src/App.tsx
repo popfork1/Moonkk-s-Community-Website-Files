@@ -14,6 +14,7 @@ import Games from "@/pages/Games";
 import Showcase from "@/pages/Showcase";
 import Updates from "@/pages/Updates";
 import Socials from "@/pages/Socials";
+import Executors from "@/pages/Executors";
 import AdminLogin from "@/pages/admin/Login";
 import AdminDashboard from "@/pages/admin/Dashboard";
 
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/showcase" component={Showcase} />
       <Route path="/updates" component={Updates} />
       <Route path="/socials" component={Socials} />
+      <Route path="/executors" component={Executors} />
       <Route path="/admin" component={AdminLogin} />
       <Route path="/admin/dashboard" component={AdminDashboard} />
       <Route component={NotFound} />
