@@ -5,6 +5,15 @@ import { z } from "zod";
 
 // === TABLE DEFINITIONS ===
 
+export const executors = pgTable("executors", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  isPaid: boolean("is_paid").default(false),
+  discordUrl: text("discord_url"),
+  websiteUrl: text("website_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const scripts = pgTable("scripts", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
@@ -61,6 +70,7 @@ export const insertGameSchema = createInsertSchema(games).omit({ id: true, creat
 export const insertShowcaseItemSchema = createInsertSchema(showcaseItems).omit({ id: true, createdAt: true });
 export const insertUpdateSchema = createInsertSchema(updates).omit({ id: true, createdAt: true });
 export const insertSocialSchema = createInsertSchema(socials).omit({ id: true, createdAt: true });
+export const insertExecutorSchema = createInsertSchema(executors).omit({ id: true, createdAt: true });
 
 // === TYPES ===
 
@@ -78,3 +88,6 @@ export type InsertUpdatePost = z.infer<typeof insertUpdateSchema>;
 
 export type Social = typeof socials.$inferSelect;
 export type InsertSocial = z.infer<typeof insertSocialSchema>;
+
+export type Executor = typeof executors.$inferSelect;
+export type InsertExecutor = z.infer<typeof insertExecutorSchema>;

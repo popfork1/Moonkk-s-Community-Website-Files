@@ -1,11 +1,12 @@
 
 import { 
-  scripts, games, showcaseItems, updates, socials,
+  scripts, games, showcaseItems, updates, socials, executors,
   type Script, type InsertScript,
   type Game, type InsertGame,
   type ShowcaseItem, type InsertShowcaseItem,
   type UpdatePost, type InsertUpdatePost,
-  type Social, type InsertSocial
+  type Social, type InsertSocial,
+  type Executor, type InsertExecutor
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -41,6 +42,12 @@ export interface IStorage {
   createSocial(social: InsertSocial): Promise<Social>;
   updateSocial(id: number, social: Partial<InsertSocial>): Promise<Social | undefined>;
   deleteSocial(id: number): Promise<boolean>;
+
+  // Executors
+  getExecutors(): Promise<Executor[]>;
+  createExecutor(executor: InsertExecutor): Promise<Executor>;
+  updateExecutor(id: number, executor: Partial<InsertExecutor>): Promise<Executor | undefined>;
+  deleteExecutor(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -146,6 +153,26 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSocial(id: number): Promise<boolean> {
     const [deleted] = await db.delete(socials).where(eq(socials.id, id)).returning();
+    return !!deleted;
+  }
+
+  // Executors
+  async getExecutors(): Promise<Executor[]> {
+    return await db.select().from(executors);
+  }
+
+  async createExecutor(insertExecutor: InsertExecutor): Promise<Executor> {
+    const [executor] = await db.insert(executors).values(insertExecutor).returning();
+    return executor;
+  }
+
+  async updateExecutor(id: number, executorUpdate: Partial<InsertExecutor>): Promise<Executor | undefined> {
+    const [updated] = await db.update(executors).set(executorUpdate).where(eq(executors.id, id)).returning();
+    return updated;
+  }
+
+  async deleteExecutor(id: number): Promise<boolean> {
+    const [deleted] = await db.delete(executors).where(eq(executors.id, id)).returning();
     return !!deleted;
   }
 }

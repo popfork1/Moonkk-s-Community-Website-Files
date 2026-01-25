@@ -47,7 +47,28 @@ export async function registerRoutes(
     res.json(socials);
   });
 
+  // Executors
+  app.get("/api/executors", async (_req, res) => {
+    const executors = await storage.getExecutors();
+    res.json(executors);
+  });
+
   // Admin CRUD operations
+  app.post("/api/admin/executors", async (req, res) => {
+    const executor = await storage.createExecutor(req.body);
+    res.json(executor);
+  });
+
+  app.patch("/api/admin/executors/:id", async (req, res) => {
+    const executor = await storage.updateExecutor(Number(req.params.id), req.body);
+    res.json(executor);
+  });
+
+  app.delete("/api/admin/executors/:id", async (req, res) => {
+    const success = await storage.deleteExecutor(Number(req.params.id));
+    res.json({ success });
+  });
+
   app.post("/api/admin/scripts", async (req, res) => {
     const script = await storage.createScript(req.body);
     res.json(script);
