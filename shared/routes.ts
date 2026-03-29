@@ -2,12 +2,10 @@
 import { z } from 'zod';
 import { 
   insertScriptSchema, 
-  insertGameSchema, 
   insertShowcaseItemSchema, 
   insertUpdateSchema, 
   insertSocialSchema,
   scripts,
-  games,
   showcaseItems,
   updates,
   socials
@@ -32,15 +30,6 @@ export const api = {
       responses: {
         200: z.custom<typeof scripts.$inferSelect>(),
         404: z.object({ message: z.string() }),
-      },
-    },
-  },
-  games: {
-    list: {
-      method: 'GET' as const,
-      path: '/api/games',
-      responses: {
-        200: z.array(z.custom<typeof games.$inferSelect>()),
       },
     },
   },

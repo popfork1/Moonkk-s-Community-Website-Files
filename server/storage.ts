@@ -1,8 +1,7 @@
 
 import { 
-  scripts, games, showcaseItems, updates, socials, executors,
+  scripts, showcaseItems, updates, socials, executors,
   type Script, type InsertScript,
-  type Game, type InsertGame,
   type ShowcaseItem, type InsertShowcaseItem,
   type UpdatePost, type InsertUpdatePost,
   type Social, type InsertSocial,
@@ -18,12 +17,6 @@ export interface IStorage {
   createScript(script: InsertScript): Promise<Script>;
   updateScript(id: number, script: Partial<InsertScript>): Promise<Script | undefined>;
   deleteScript(id: number): Promise<boolean>;
-
-  // Games
-  getGames(): Promise<Game[]>;
-  createGame(game: InsertGame): Promise<Game>;
-  updateGame(id: number, game: Partial<InsertGame>): Promise<Game | undefined>;
-  deleteGame(id: number): Promise<boolean>;
 
   // Showcase
   getShowcaseItems(): Promise<ShowcaseItem[]>;
@@ -73,26 +66,6 @@ export class DatabaseStorage implements IStorage {
 
   async deleteScript(id: number): Promise<boolean> {
     const [deleted] = await db.delete(scripts).where(eq(scripts.id, id)).returning();
-    return !!deleted;
-  }
-
-  // Games
-  async getGames(): Promise<Game[]> {
-    return await db.select().from(games);
-  }
-
-  async createGame(insertGame: InsertGame): Promise<Game> {
-    const [game] = await db.insert(games).values(insertGame).returning();
-    return game;
-  }
-
-  async updateGame(id: number, gameUpdate: Partial<InsertGame>): Promise<Game | undefined> {
-    const [updated] = await db.update(games).set(gameUpdate).where(eq(games.id, id)).returning();
-    return updated;
-  }
-
-  async deleteGame(id: number): Promise<boolean> {
-    const [deleted] = await db.delete(games).where(eq(games.id, id)).returning();
     return !!deleted;
   }
 

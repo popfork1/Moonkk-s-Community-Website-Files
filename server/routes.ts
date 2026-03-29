@@ -23,12 +23,6 @@ export async function registerRoutes(
     res.json(script);
   });
 
-  // Games
-  app.get(api.games.list.path, async (_req, res) => {
-    const games = await storage.getGames();
-    res.json(games);
-  });
-
   // Showcase
   app.get(api.showcase.list.path, async (_req, res) => {
     const items = await storage.getShowcaseItems();
@@ -81,21 +75,6 @@ export async function registerRoutes(
 
   app.delete("/api/admin/scripts/:id", async (req, res) => {
     const success = await storage.deleteScript(Number(req.params.id));
-    res.json({ success });
-  });
-
-  app.post("/api/admin/games", async (req, res) => {
-    const game = await storage.createGame(req.body);
-    res.json(game);
-  });
-
-  app.patch("/api/admin/games/:id", async (req, res) => {
-    const game = await storage.updateGame(Number(req.params.id), req.body);
-    res.json(game);
-  });
-
-  app.delete("/api/admin/games/:id", async (req, res) => {
-    const success = await storage.deleteGame(Number(req.params.id));
     res.json({ success });
   });
 
@@ -236,24 +215,6 @@ async function seedDatabase() {
         requiresKey: scriptsWithKeys.includes(data.title)
       });
     }
-    }
-
-    // Seed Games
-    if ((await storage.getGames()).length === 0) {
-    await storage.createGame({
-      title: "Team Fortress 2",
-      description: "One of the most popular action games of all time.",
-      imageUrl: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/440/header.jpg",
-      steamUrl: "https://store.steampowered.com/app/440/Team_Fortress_2/",
-      isFree: true
-    });
-    await storage.createGame({
-      title: "Counter-Strike 2",
-      description: "For over two decades, Counter-Strike has offered an elite competitive experience.",
-      imageUrl: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/730/header.jpg",
-      steamUrl: "https://store.steampowered.com/app/730/CounterStrike_2/",
-      isFree: true
-    });
     }
 
     // Seed Showcase

@@ -1,8 +1,6 @@
 import { motion } from "framer-motion";
-import { ExternalLink, Gift, Tag } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { useGames } from "@/hooks/use-data";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Games() {
   const steps = [

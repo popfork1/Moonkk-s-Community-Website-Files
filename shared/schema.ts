@@ -27,16 +27,6 @@ export const scripts = pgTable("scripts", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const games = pgTable("games", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  imageUrl: text("image_url"),
-  steamUrl: text("steam_url"), // Link to steam or claim page
-  isFree: boolean("is_free").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
 export const showcaseItems = pgTable("showcase_items", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
@@ -66,7 +56,6 @@ export const socials = pgTable("socials", {
 // === SCHEMAS ===
 
 export const insertScriptSchema = createInsertSchema(scripts).omit({ id: true, createdAt: true });
-export const insertGameSchema = createInsertSchema(games).omit({ id: true, createdAt: true });
 export const insertShowcaseItemSchema = createInsertSchema(showcaseItems).omit({ id: true, createdAt: true });
 export const insertUpdateSchema = createInsertSchema(updates).omit({ id: true, createdAt: true });
 export const insertSocialSchema = createInsertSchema(socials).omit({ id: true, createdAt: true });
@@ -76,9 +65,6 @@ export const insertExecutorSchema = createInsertSchema(executors).omit({ id: tru
 
 export type Script = typeof scripts.$inferSelect;
 export type InsertScript = z.infer<typeof insertScriptSchema>;
-
-export type Game = typeof games.$inferSelect;
-export type InsertGame = z.infer<typeof insertGameSchema>;
 
 export type ShowcaseItem = typeof showcaseItems.$inferSelect;
 export type InsertShowcaseItem = z.infer<typeof insertShowcaseItemSchema>;
